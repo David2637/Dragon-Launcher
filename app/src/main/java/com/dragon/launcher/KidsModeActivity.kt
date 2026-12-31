@@ -79,6 +79,10 @@ class KidsModeActivity : ComponentActivity() {
             }
         }, LinearLayout.LayoutParams(-1, -2))
         root.addView(Button(this).apply {
+            text = "KIDS APP REQUESTS"; isFocusable = true
+            setOnClickListener { startActivity(Intent(this@KidsModeActivity, KidsAppRequestsActivity::class.java)) }
+        }, LinearLayout.LayoutParams(-1, -2))
+        root.addView(Button(this).apply {
             text = "PARENT DASHBOARD"; isFocusable = true
             setOnClickListener { startActivity(Intent(this@KidsModeActivity, DragonParentDashboardActivity::class.java)) }
         }, LinearLayout.LayoutParams(-1, -2))
