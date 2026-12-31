@@ -167,7 +167,7 @@ class SetupActivity : ComponentActivity() {
             }
         }
         button("CONTINUE") { step = 3; render() }
-        button("BACK") { step = 1; render() }
+        button("BACK") { step = 2; render() }
     }
 
     private fun finishPage() {
