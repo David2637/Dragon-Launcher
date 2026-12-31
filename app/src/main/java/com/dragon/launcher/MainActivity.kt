@@ -99,6 +99,9 @@ fun DragonHome() {
     }
     var settingsOpen by remember { mutableStateOf(false) }
     var captureAction by remember { mutableStateOf<String?>(null) }
+    var recentPackages by remember {
+        mutableStateOf(context.getSharedPreferences("dragon_recent_apps", 0).getString("packages", "")?.split("|")?.filter { it.isNotBlank() } ?: emptyList())
+    }
     val apps = remember {
         val pm = context.packageManager
         val tvIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER)
@@ -108,6 +111,14 @@ fun DragonHome() {
             .filter { it.activityInfo.packageName != context.packageName && (!kidsModeEnabled || kidsAllowedApps.contains(it.activityInfo.packageName)) }
             .map { LaunchableApp(it.loadLabel(pm).toString(), it.activityInfo.packageName) }
             .sortedBy { it.label.lowercase() }
+    }
+
+    val recentApps = recentPackages.mapNotNull { packageName -> apps.firstOrNull { it.packageName == packageName } }
+
+    fun rememberRecentApp(packageName: String) {
+        val updated = (listOf(packageName) + recentPackages.filterNot { it == packageName }).take(8)
+        recentPackages = updated
+        context.getSharedPreferences("dragon_recent_apps", 0).edit().putString("packages", updated.joinToString("|")).apply()
     }
 
     fun openDefaultLauncherSettings() {
@@ -136,8 +147,10 @@ fun DragonHome() {
             "MOVIEBOX PRO" -> {
                 val installed = apps.firstOrNull { it.label.contains("MovieBox", ignoreCase = true) }
                 val launchIntent = installed?.let { context.packageManager.getLaunchIntentForPackage(it.packageName) }
-                if (launchIntent != null) context.startActivity(launchIntent)
-                else context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.movieboxpro.app/apk")))
+                if (launchIntent != null) {
+                    rememberRecentApp(installed!!.packageName)
+                    context.startActivity(launchIntent)
+                } else context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.movieboxpro.app/apk")))
             }
         }
     }
@@ -232,12 +245,26 @@ fun DragonHome() {
                     val activeProfile = DragonProfiles.active(context)
                     Text("WELCOME, ${activeProfile.name.uppercase()}", color = homeAccent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(10.dp))
+                    if (recentApps.isNotEmpty()) {
+                        Text("RECENTLY OPENED", color = homeAccent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.height(8.dp))
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(vertical = 6.dp)) {
+                            items(recentApps, key = { "recent-${it.packageName}" }) { app ->
+                                AppTile(app, homePanel, homeAccent) {
+                                    rememberRecentApp(app.packageName)
+                                    DragonAppSecurity.launch(context, app.packageName)
+                                }
+                            }
+                        }
+                        Spacer(Modifier.height(8.dp))
+                    }
                     Text("YOUR APPS", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(10.dp))
                     if (apps.isEmpty()) Text("No launchable apps were found.", color = Color.LightGray)
                     else LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(vertical = 8.dp)) {
                         items(apps, key = { it.packageName }) { app ->
                             AppTile(app, homePanel, homeAccent) {
+                                rememberRecentApp(app.packageName)
                                 DragonAppSecurity.launch(context, app.packageName)
                             }
                         }
