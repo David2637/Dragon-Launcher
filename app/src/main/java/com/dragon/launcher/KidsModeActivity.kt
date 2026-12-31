@@ -45,7 +45,8 @@ class KidsModeActivity : ComponentActivity() {
             text = "Choose which installed apps children can open. A parent PIN is required to change or leave Kids Mode."
             textSize = 15f; setTextColor(0xFFBFC9D8.toInt()); setPadding(0, 8, 0, 14)
         })
-        val enabled = prefs.getBoolean("enabled", false)
+        val isKidsProfile = DragonProfiles.active(this).isKidsProfile
+        val enabled = isKidsProfile || prefs.getBoolean("enabled", false)
         root.addView(TextView(this).apply {
             text = if (enabled) "STATUS: KIDS MODE ON" else "STATUS: KIDS MODE OFF"
             textSize = 18f; setTextColor(0xFF42B7D8.toInt()); setPadding(0, 8, 0, 12)
@@ -62,19 +63,18 @@ class KidsModeActivity : ComponentActivity() {
         }
         root.addView(allowedButton, LinearLayout.LayoutParams(-1, -2))
         root.addView(Button(this).apply {
-            text = if (enabled) "TURN KIDS MODE OFF" else "TURN KIDS MODE ON"
+            text = if (isKidsProfile) "KIDS MODE IS INCLUDED IN THIS PROFILE" else if (enabled) "TURN KIDS MODE OFF" else "TURN KIDS MODE ON"
             isFocusable = true
-            isEnabled = !prefs.getString("pin", null).isNullOrBlank()
+            isEnabled = !isKidsProfile && !prefs.getString("pin", null).isNullOrBlank()
             setOnClickListener {
                 if (enabled) verifyParentPin { prefs.edit().putBoolean("enabled", false).apply(); showScreen() }
-                else {
-                    if (prefs.getStringSet("allowed_apps", emptySet()).isNullOrEmpty()) {
-                        Toast.makeText(this@KidsModeActivity, "Choose at least one allowed app first.", Toast.LENGTH_LONG).show()
-                    } else {
-                        verifyParentPin { prefs.edit().putBoolean("enabled", true).apply(); showScreen() }
-                    }
-                }
+                else if (prefs.getStringSet("allowed_apps", emptySet()).isNullOrEmpty()) Toast.makeText(this@KidsModeActivity, "Choose at least one allowed app first.", Toast.LENGTH_LONG).show()
+                else verifyParentPin { prefs.edit().putBoolean("enabled", true).apply(); showScreen() }
             }
+        }, LinearLayout.LayoutParams(-1, -2))
+        root.addView(Button(this).apply {
+            text = "PARENT: SWITCH PROFILE"; isFocusable = true
+            setOnClickListener { verifyParentPin { startActivity(Intent(this@KidsModeActivity, ProfileManagerActivity::class.java)) } }
         }, LinearLayout.LayoutParams(-1, -2))
         root.addView(TextView(this).apply {
             text = "Note: Kids Mode filters Dragon Launcher and blocks apps opened through Dragon's launch controls. Fire OS system menus, other launchers and apps opened outside Dragon may still be accessible."
