@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_override_description">Returns to Dragon Launcher when the Amazon Fire TV Home screen appears.</string>
+</resources>
