@@ -43,9 +43,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val Night = Color(0xFF080D19)
-private val Panel = Color(0xFF182338)
-private val Accent = Color(0xFF42B7D8)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -59,6 +56,25 @@ data class LaunchableApp(val label: String, val packageName: String)
 @Composable
 fun DragonHome() {
     val context = LocalContext.current
+    val selectedTheme = remember { context.getSharedPreferences("dragon_features", 0).getString("theme", "midnight") ?: "midnight" }
+    val homeNight = when (selectedTheme) {
+        "red" -> Color(0xFF19090D)
+        "blue" -> Color(0xFF071725)
+        "purple" -> Color(0xFF140D20)
+        else -> Color(0xFF080D19)
+    }
+    val homePanel = when (selectedTheme) {
+        "red" -> Color(0xFF38202A)
+        "blue" -> Color(0xFF12334A)
+        "purple" -> Color(0xFF30203F)
+        else -> Color(0xFF182338)
+    }
+    val homeAccent = when (selectedTheme) {
+        "red" -> Color(0xFFFF5964)
+        "blue" -> Color(0xFF42B7D8)
+        "purple" -> Color(0xFFC18BFF)
+        else -> Color(0xFF42B7D8)
+    }
     val prefs = remember { context.getSharedPreferences("remote_button_mappings", 0) }
     val mappings = remember {
         mutableStateMapOf<String, Int>().apply {
@@ -114,13 +130,13 @@ fun DragonHome() {
     }
 
     MaterialTheme {
-        Surface(Modifier.fillMaxSize(), color = Night) {
+        Surface(Modifier.fillMaxSize(), color = homeNight) {
             Column(
                 Modifier.fillMaxSize().padding(horizontal = 42.dp, vertical = 28.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("DRAGON", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Black)
-                    Text("  TV", color = Accent, fontSize = 25.sp, fontWeight = FontWeight.Light)
+                    Text("  TV", color = homeAccent, fontSize = 25.sp, fontWeight = FontWeight.Light)
                     Spacer(Modifier.weight(1f))
                     Button(onClick = { settingsOpen = !settingsOpen; captureAction = null }) {
                         Text(if (settingsOpen) "BACK TO HOME" else "REMOTE SETTINGS", fontSize = 13.sp)
@@ -205,7 +221,7 @@ fun DragonHome() {
                     if (apps.isEmpty()) Text("No launchable apps were found.", color = Color.LightGray)
                     else LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(vertical = 8.dp)) {
                         items(apps, key = { it.packageName }) { app ->
-                            AppTile(app) {
+                            AppTile(app, homePanel, homeAccent) {
                                 DragonAppSecurity.launch(context, app.packageName)
                             }
                         }
@@ -220,10 +236,10 @@ fun DragonHome() {
 }
 
 @Composable
-private fun AppTile(app: LaunchableApp, onClick: () -> Unit) {
+private fun AppTile(app: LaunchableApp, panel: Color, accent: Color, onClick: () -> Unit) {
     val focused = remember { mutableStateOf(false) }
     Box(Modifier.width(150.dp).height(92.dp).clip(RoundedCornerShape(14.dp))
-        .background(if (focused.value) Accent else Panel)
+        .background(if (focused.value) accent else panel)
         .onFocusChanged { focused.value = it.isFocused }
         .clickable(onClick = onClick)
         .focusable()
