@@ -45,6 +45,7 @@
         <activity android:name=".DragonFeatureCenterActivity" android:exported="false" android:screenOrientation="landscape" />
         <activity android:name=".DragonControlCentreActivity" android:exported="false" android:screenOrientation="landscape" />
         <activity android:name=".KidsModeActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity android:name=".KidsTimeLimitsActivity" android:exported="false" android:screenOrientation="landscape" />
         <activity android:name=".DragonScreensaverActivity" android:exported="false" android:screenOrientation="landscape" />
         <activity android:name=".ContinueWatchingActivity" android:exported="false" android:screenOrientation="landscape" />
         <activity android:name=".BrowserActivity" android:exported="false" android:screenOrientation="landscape" />
