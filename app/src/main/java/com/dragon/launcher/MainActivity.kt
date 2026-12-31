@@ -50,6 +50,12 @@ class MainActivity : ComponentActivity() {
         if (!getSharedPreferences("dragon_setup", MODE_PRIVATE).getBoolean("completed", false)) {
             startActivity(Intent(this, SetupActivity::class.java))
             finish()
+            return
+        }
+        if (!intent.getBooleanExtra("skip_startup_animation", false) &&
+            getSharedPreferences("dragon_features", MODE_PRIVATE).getBoolean("startup_animation", true)) {
+            startActivity(Intent(this, DragonStartupActivity::class.java))
+            finish()
         }
     }
 
@@ -69,7 +75,10 @@ fun DragonHome() {
     val kidsPrefs = remember { context.getSharedPreferences("dragon_kids", 0) }
     val kidsModeEnabled = remember { DragonProfiles.active(context).isKidsProfile || kidsPrefs.getBoolean("enabled", false) }
     val kidsAllowedApps = remember { kidsPrefs.getStringSet("allowed_apps", emptySet())?.toSet() ?: emptySet() }
-    val selectedTheme = remember { context.getSharedPreferences("dragon_features", 0).getString("theme", "midnight") ?: "midnight" }
+    val activeProfile = remember { DragonProfiles.active(context) }
+    val profileTheme = remember { context.getSharedPreferences("dragon_profile_themes", 0).getString(activeProfile.id, "") ?: "" }
+    val selectedTheme = remember { if (profileTheme.isNotBlank()) profileTheme else context.getSharedPreferences("dragon_features", 0).getString("theme", "midnight") ?: "midnight" }
+    val homeLayoutPrefs = remember { context.getSharedPreferences("dragon_home_layout", 0) }
     val homeNight = when (selectedTheme) {
         "red" -> Color(0xFF19090D)
         "blue" -> Color(0xFF071725)
@@ -189,6 +198,7 @@ fun DragonHome() {
                         Button(onClick = { context.startActivity(Intent(context, AppStoreActivity::class.java)) }) { Text("DRAGON APP STORE") }
                         Button(onClick = { context.startActivity(Intent(context, ContinueWatchingActivity::class.java)) }) { Text("CONTINUE WATCHING") }
                         Button(onClick = { context.startActivity(Intent(context, DragonFeatureCenterActivity::class.java)) }) { Text("DRAGON FEATURES") }
+                        Button(onClick = { context.startActivity(Intent(context, DragonExtrasActivity::class.java)) }) { Text("DRAGON STUDIO") }
                         Button(onClick = { context.startActivity(Intent(context, DragonControlCentreActivity::class.java)) }) { Text("CONTROL CENTRE") }
                         Button(onClick = { context.startActivity(Intent(context, KidsModeActivity::class.java)) }) { Text("KIDS MODE") }
                     }
@@ -231,21 +241,22 @@ fun DragonHome() {
                     Text("Mappings work only while Dragon Launcher is open or in the foreground. Fire OS does not allow ordinary apps to remap every dedicated shortcut or system button globally.", color = Color.Gray, fontSize = 12.sp)
                 } else {
                     Spacer(Modifier.height(24.dp))
-                    Box(Modifier.fillMaxWidth().weight(0.9f).clip(RoundedCornerShape(22.dp))
-                        .background(Brush.linearGradient(listOf(Color(0xFF173B59), Color(0xFF182338), Color(0xFF3A2146))))
-                        .padding(30.dp), contentAlignment = Alignment.BottomStart) {
-                        Column {
-                            Text("YOUR ENTERTAINMENT, YOUR WAY", color = homeAccent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                            Spacer(Modifier.height(8.dp))
-                            Text("Welcome to Dragon", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Bold)
-                            Text("Your apps and entertainment in one place.", color = Color.LightGray, fontSize = 16.sp)
+                    if (homeLayoutPrefs.getBoolean("show_banner", true)) {
+                        Box(Modifier.fillMaxWidth().weight(0.9f).clip(RoundedCornerShape(22.dp))
+                            .background(Brush.linearGradient(listOf(Color(0xFF173B59), Color(0xFF182338), Color(0xFF3A2146))))
+                            .padding(30.dp), contentAlignment = Alignment.BottomStart) {
+                            Column {
+                                Text("YOUR ENTERTAINMENT, YOUR WAY", color = homeAccent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                Spacer(Modifier.height(8.dp))
+                                Text("Welcome to Dragon", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Bold)
+                                Text("Your apps and entertainment in one place.", color = Color.LightGray, fontSize = 16.sp)
+                            }
                         }
+                        Spacer(Modifier.height(20.dp))
                     }
-                    Spacer(Modifier.height(20.dp))
-                    val activeProfile = DragonProfiles.active(context)
                     Text("WELCOME, ${activeProfile.name.uppercase()}", color = homeAccent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(10.dp))
-                    if (recentApps.isNotEmpty()) {
+                    if (recentApps.isNotEmpty() && homeLayoutPrefs.getBoolean("show_recent", true)) {
                         Text("RECENTLY OPENED", color = homeAccent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(8.dp))
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(vertical = 6.dp)) {
@@ -258,18 +269,20 @@ fun DragonHome() {
                         }
                         Spacer(Modifier.height(8.dp))
                     }
-                    Text("YOUR APPS", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.height(10.dp))
-                    if (apps.isEmpty()) Text("No launchable apps were found.", color = Color.LightGray)
-                    else LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(vertical = 8.dp)) {
-                        items(apps, key = { it.packageName }) { app ->
-                            AppTile(app, homePanel, homeAccent) {
-                                rememberRecentApp(app.packageName)
-                                DragonAppSecurity.launch(context, app.packageName)
+                    if (homeLayoutPrefs.getBoolean("show_apps", true)) {
+                        Text("YOUR APPS", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.height(10.dp))
+                        if (apps.isEmpty()) Text("No launchable apps were found.", color = Color.LightGray)
+                        else LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(vertical = 8.dp)) {
+                            items(apps, key = { it.packageName }) { app ->
+                                AppTile(app, homePanel, homeAccent) {
+                                    rememberRecentApp(app.packageName)
+                                    DragonAppSecurity.launch(context, app.packageName)
+                                }
                             }
                         }
+                        Spacer(Modifier.height(10.dp))
                     }
-                    Spacer(Modifier.height(10.dp))
                     Text("Use the Fire TV remote to move between apps and press Select to open.", color = Color.Gray, fontSize = 12.sp)
                     Text("MovieBox Pro opens if installed, or its official APK page otherwise.", color = Color.LightGray, fontSize = 11.sp)
                 }
