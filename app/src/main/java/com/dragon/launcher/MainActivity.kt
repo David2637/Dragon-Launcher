@@ -4,7 +4,6 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
-import android.view.KeyEvent as AndroidKeyEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -33,8 +32,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.nativeKeyEvent
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -116,24 +113,6 @@ fun DragonHome() {
         Surface(Modifier.fillMaxSize(), color = Night) {
             Column(
                 Modifier.fillMaxSize().padding(horizontal = 42.dp, vertical = 28.dp)
-                    .onPreviewKeyEvent { event ->
-                        val native = event.nativeKeyEvent
-                        if (event.type == androidx.compose.ui.input.key.KeyEventType.KeyDown) {
-                            val action = mappings.entries.firstOrNull { it.value == native.keyCode }?.key
-                            if (action != null && captureAction == null) {
-                                openAction(action)
-                                true
-                            } else if (captureAction != null && native.keyCode != AndroidKeyEvent.KEYCODE_BACK &&
-                                native.keyCode != AndroidKeyEvent.KEYCODE_DPAD_CENTER &&
-                                native.keyCode != AndroidKeyEvent.KEYCODE_ENTER) {
-                                val selected = captureAction!!
-                                mappings[selected] = native.keyCode
-                                prefs.edit().putInt(selected, native.keyCode).apply()
-                                captureAction = null
-                                true
-                            } else false
-                        } else false
-                    }
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("DRAGON", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Black)
@@ -160,6 +139,9 @@ fun DragonHome() {
                     }
                     Button(onClick = { context.startActivity(Intent(context, AppStoreActivity::class.java)) }) {
                         Text("DRAGON APP STORE")
+                    }
+                    Button(onClick = { context.startActivity(Intent(context, ContinueWatchingActivity::class.java)) }) {
+                        Text("CONTINUE WATCHING")
                     }
                 }
 
