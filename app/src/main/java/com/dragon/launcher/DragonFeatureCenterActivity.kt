@@ -110,6 +110,7 @@ class DragonFeatureCenterActivity : ComponentActivity() {
 
     private fun saveTheme(theme: String) {
         prefs.edit().putString("theme", theme).apply()
+        finish()
     }
 
     private fun startVoiceSearch() {
