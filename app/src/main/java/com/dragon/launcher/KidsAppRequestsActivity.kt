@@ -75,7 +75,7 @@ class KidsAppRequestsActivity : ComponentActivity() {
 
     private fun showKidsRequests() {
         val root = baseScreen("REQUEST AN APP", "Choose an installed app you'd like your parent to allow. Your request won't unlock it automatically.")
-        val pending = loadRequests().mapNotNull { it.optString("package").takeIf(String::isNotBlank) }.toSet()
+        val pending = requestItems().filter { it.optString("status") == "pending" }.map { it.optString("package") }.toSet()
         val allowed = kids.getStringSet("allowed_apps", emptySet()).orEmpty()
         if (apps.isEmpty()) list.addView(message("No installed apps were found."))
         apps.forEach { (label, pkg) ->
@@ -97,7 +97,7 @@ class KidsAppRequestsActivity : ComponentActivity() {
 
     private fun submitRequest(label: String, pkg: String) {
         val requests = loadRequests()
-        if (requests.any { it.optString("package") == pkg && it.optString("status") == "pending" }) return
+        if (requestItems().any { it.optString("package") == pkg && it.optString("status") == "pending" }) return
         requests.put(JSONObject().put("label", label).put("package", pkg)
             .put("requested_at", System.currentTimeMillis()).put("status", "pending"))
         saveRequests(requests)
@@ -166,6 +166,13 @@ class KidsAppRequestsActivity : ComponentActivity() {
             next.put(item)
         }
         saveRequests(next)
+    }
+
+    private fun requestItems(): List<JSONObject> {
+        val array = loadRequests()
+        return (0 until array.length()).mapNotNull { index ->
+            try { array.getJSONObject(index) } catch (_: Exception) { null }
+        }
     }
 
     private fun loadRequests(): JSONArray = try {
