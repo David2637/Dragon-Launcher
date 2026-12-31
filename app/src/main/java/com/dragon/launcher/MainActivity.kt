@@ -1,6 +1,9 @@
 package com.dragon.launcher
 
+import android.app.AlertDialog
 import android.content.Intent
+import android.widget.EditText
+import android.widget.Toast
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
@@ -144,6 +147,9 @@ fun DragonHome() {
                     Button(onClick = { context.startActivity(Intent(context, ContinueWatchingActivity::class.java)) }) {
                         Text("CONTINUE WATCHING")
                     }
+                    Button(onClick = { context.startActivity(Intent(context, DragonFeatureCenterActivity::class.java)) }) {
+                        Text("DRAGON FEATURES")
+                    }
                 }
 
                 if (settingsOpen) {
@@ -200,7 +206,7 @@ fun DragonHome() {
                     else LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(vertical = 8.dp)) {
                         items(apps, key = { it.packageName }) { app ->
                             AppTile(app) {
-                                context.packageManager.getLaunchIntentForPackage(app.packageName)?.let(context::startActivity)
+                                DragonAppSecurity.launch(context, app.packageName)
                             }
                         }
                     }
