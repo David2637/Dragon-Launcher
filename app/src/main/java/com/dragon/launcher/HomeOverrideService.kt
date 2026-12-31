@@ -23,8 +23,7 @@ class HomeOverrideService : AccessibilityService() {
         if (now - lastLaunchAt < LAUNCH_COOLDOWN_MS) return
         lastLaunchAt = now
 
-        val intent = packageManager.getLaunchIntentForPackage(packageName = BuildConfig.APPLICATION_ID)
-            ?: Intent(this, MainActivity::class.java)
+        val intent = Intent(this, MainActivity::class.java)
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         startActivity(intent)
     }
