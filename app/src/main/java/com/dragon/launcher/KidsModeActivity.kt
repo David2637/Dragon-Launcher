@@ -79,6 +79,18 @@ class KidsModeActivity : ComponentActivity() {
             }
         }, LinearLayout.LayoutParams(-1, -2))
         root.addView(Button(this).apply {
+            text = "PARENT DASHBOARD"; isFocusable = true
+            setOnClickListener { startActivity(Intent(this@KidsModeActivity, DragonParentDashboardActivity::class.java)) }
+        }, LinearLayout.LayoutParams(-1, -2))
+        root.addView(Button(this).apply {
+            text = "FAMILY CALENDAR"; isFocusable = true
+            setOnClickListener { startActivity(Intent(this@KidsModeActivity, DragonFamilyCalendarActivity::class.java)) }
+        }, LinearLayout.LayoutParams(-1, -2))
+        root.addView(Button(this).apply {
+            text = "KIDS SAFE SEARCH"; isFocusable = true
+            setOnClickListener { startActivity(Intent(this@KidsModeActivity, KidsSafeSearchActivity::class.java)) }
+        }, LinearLayout.LayoutParams(-1, -2))
+        root.addView(Button(this).apply {
             text = "PARENT: SWITCH PROFILE"; isFocusable = true
             setOnClickListener { verifyParentPin { startActivity(Intent(this@KidsModeActivity, ProfileManagerActivity::class.java)) } }
         }, LinearLayout.LayoutParams(-1, -2))
