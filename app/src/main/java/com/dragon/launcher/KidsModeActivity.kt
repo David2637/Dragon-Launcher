@@ -63,6 +63,12 @@ class KidsModeActivity : ComponentActivity() {
         }
         root.addView(allowedButton, LinearLayout.LayoutParams(-1, -2))
         root.addView(Button(this).apply {
+            text = "KIDS TIME LIMITS & BEDTIME"
+            isFocusable = true
+            isEnabled = !prefs.getString("pin", null).isNullOrBlank()
+            setOnClickListener { verifyParentPin { startActivity(Intent(this@KidsModeActivity, KidsTimeLimitsActivity::class.java)) } }
+        }, LinearLayout.LayoutParams(-1, -2))
+        root.addView(Button(this).apply {
             text = if (isKidsProfile) "KIDS MODE IS INCLUDED IN THIS PROFILE" else if (enabled) "TURN KIDS MODE OFF" else "TURN KIDS MODE ON"
             isFocusable = true
             isEnabled = !isKidsProfile && !prefs.getString("pin", null).isNullOrBlank()
