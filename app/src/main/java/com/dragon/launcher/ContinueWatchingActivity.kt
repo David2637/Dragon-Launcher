@@ -15,7 +15,7 @@ import org.json.JSONObject
 class ContinueWatchingActivity : ComponentActivity() {
     private val items = mutableListOf<WatchItem>()
     private lateinit var list: LinearLayout
-    private val prefs by lazy { getSharedPreferences("dragon_continue_watching", MODE_PRIVATE) }
+    private val prefs by lazy { getSharedPreferences("dragon_continue_watching_${DragonProfiles.active(this).id}", MODE_PRIVATE) }
     data class WatchItem(val title: String, var progress: Int)
 
     override fun onCreate(savedInstanceState: Bundle?) {
