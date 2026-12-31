@@ -96,15 +96,17 @@ class DragonControllerManagerActivity : Activity(), InputManager.InputDeviceList
     }
 
     private fun isController(device: InputDevice): Boolean {
-        return device.isGamepad || device.isJoystick ||
-            (device.sources and InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD ||
+        return (device.sources and InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD ||
             (device.sources and InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK
     }
 
     private fun refreshDevices() {
         deviceList.removeAllViews()
-        val devices = inputManager.inputDeviceIds.mapNotNull { inputManager.getInputDevice(it) }
-            .filter { !it.isVirtual && isController(it) }
+        val devices = mutableListOf<InputDevice>()
+        for (id in inputManager.inputDeviceIds) {
+            val device = inputManager.getInputDevice(id)
+            if (device != null && !device.isVirtual && isController(device)) devices.add(device)
+        }
         statusText.text = if (devices.isEmpty()) "No game controllers detected." else "${devices.size} controller(s) connected"
         if (devices.isEmpty()) {
             deviceList.addView(TextView(this).apply {
@@ -114,11 +116,11 @@ class DragonControllerManagerActivity : Activity(), InputManager.InputDeviceList
                 setPadding(8, 12, 8, 18)
             })
         } else devices.forEach { device ->
-            val sources = buildList {
-                if (device.isGamepad) add("Gamepad")
-                if (device.isJoystick) add("Joystick")
-                if ((device.sources and InputDevice.SOURCE_DPAD) == InputDevice.SOURCE_DPAD) add("D-pad")
-            }.distinct().joinToString(" • ")
+            val sourceLabels = mutableListOf<String>()
+            if ((device.sources and InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD) sourceLabels.add("Gamepad")
+            if ((device.sources and InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK) sourceLabels.add("Joystick")
+            if ((device.sources and InputDevice.SOURCE_DPAD) == InputDevice.SOURCE_DPAD) sourceLabels.add("D-pad")
+            val sources = sourceLabels.distinct().joinToString(" • ")
             deviceList.addView(TextView(this).apply {
                 text = "${device.name}\n${sources.ifBlank { "Controller" }}  •  ID ${device.id}\nVendor ${device.vendorId}  •  Product ${device.productId}"
                 textSize = 15f
@@ -134,7 +136,7 @@ class DragonControllerManagerActivity : Activity(), InputManager.InputDeviceList
     override fun onInputDeviceChanged(deviceId: Int) = refreshDevices()
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        if (event.action == KeyEvent.ACTION_DOWN && event.deviceId != KeyEvent.DEVICE_ID_UNKNOWN) {
+        if (event.action == KeyEvent.ACTION_DOWN && event.deviceId >= 0) {
             val device = InputDevice.getDevice(event.deviceId)
             if (device != null && isController(device)) {
                 testText.text = "Button: ${KeyEvent.keyCodeToString(event.keyCode)}\nController: ${device.name}"
