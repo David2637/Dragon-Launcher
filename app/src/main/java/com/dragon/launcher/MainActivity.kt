@@ -81,14 +81,14 @@ fun DragonHome() {
     }
 
     fun openDefaultLauncherSettings() {
-        val settingsIntent = Intent(Settings.ACTION_HOME_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val settingsIntent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         val homeIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         try {
             if (settingsIntent.resolveActivity(context.packageManager) != null) {
                 context.startActivity(settingsIntent)
             } else {
-                context.startActivity(Intent.createChooser(homeIntent, "Choose your default launcher"))
+                context.startActivity(Intent.createChooser(homeIntent, "Enable Dragon Home Override"))
             }
         } catch (_: Exception) {
             try {
@@ -155,9 +155,9 @@ fun DragonHome() {
                     Text("Choose an action, then press the remote button you want to assign to it.", color = Color.LightGray, fontSize = 15.sp)
                     Spacer(Modifier.height(14.dp))
                     Text("DEFAULT LAUNCHER", color = Accent, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                    Text("Dragon is registered as a Home app. Select SET DEFAULT HOME above to open Fire OS Home settings, if your device provides them. Choose Dragon Launcher there. Some Fire TV software versions hide this option and may continue opening Amazon Home.", color = Color.LightGray, fontSize = 13.sp)
+                    Text("Enable “Dragon Launcher Home Override” in Accessibility settings. This uses the same accessibility-based approach used by third-party Fire TV launchers: when Amazon Home appears, Dragon Launcher opens over it. Fire OS versions differ, and some may block or reset the service.", color = Color.LightGray, fontSize = 13.sp)
                     Spacer(Modifier.height(8.dp))
-                    Button(onClick = { openDefaultLauncherSettings() }) { Text("OPEN HOME SETTINGS") }
+                    Button(onClick = { openDefaultLauncherSettings() }) { Text("OPEN ACCESSIBILITY SETTINGS") }
                     Spacer(Modifier.height(18.dp))
                     listOf("HOME", "DRAGON TV", "MOVIEBOX PRO").forEach { action ->
                         Row(Modifier.fillMaxWidth().padding(vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
