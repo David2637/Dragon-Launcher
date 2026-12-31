@@ -81,6 +81,7 @@ class ProfileManagerActivity : ComponentActivity() {
             text = "＋ ADD PROFILE"; isFocusable = true
             setOnClickListener { showNameDialog(null, false) }
         })
+        root.addView(Button(this).apply { text = "＋ ADD KIDS PROFILE"; isFocusable = true; setOnClickListener { createKidsProfile() } })
         list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, 16, 0, 0) }
         root.addView(list, LinearLayout.LayoutParams(-1, 0, 1f))
         root.addView(Button(this).apply { text = "BACK TO DRAGON"; setOnClickListener { finish() } })
@@ -107,9 +108,8 @@ class ProfileManagerActivity : ComponentActivity() {
                 text = if (item.id == active.id) "ACTIVE" else "USE"
                 isEnabled = item.id != active.id
                 setOnClickListener {
-                    DragonProfiles.setActive(this@ProfileManagerActivity, item.id)
-                    Toast.makeText(this@ProfileManagerActivity, "Switched to ${item.name}", Toast.LENGTH_SHORT).show()
-                    render()
+                    if (active.isKidsProfile) verifyParentPin { activateProfile(item) }
+                    else activateProfile(item)
                 }
             })
             card.addView(Button(this).apply {
