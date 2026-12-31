@@ -66,6 +66,9 @@ data class LaunchableApp(val label: String, val packageName: String)
 @Composable
 fun DragonHome() {
     val context = LocalContext.current
+    val kidsPrefs = remember { context.getSharedPreferences("dragon_kids", 0) }
+    val kidsModeEnabled = remember { kidsPrefs.getBoolean("enabled", false) }
+    val kidsAllowedApps = remember { kidsPrefs.getStringSet("allowed_apps", emptySet())?.toSet() ?: emptySet() }
     val selectedTheme = remember { context.getSharedPreferences("dragon_features", 0).getString("theme", "midnight") ?: "midnight" }
     val homeNight = when (selectedTheme) {
         "red" -> Color(0xFF19090D)
@@ -102,7 +105,7 @@ fun DragonHome() {
         val standardIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
         (pm.queryIntentActivities(tvIntent, 0) + pm.queryIntentActivities(standardIntent, 0))
             .distinctBy { it.activityInfo.packageName }
-            .filter { it.activityInfo.packageName != context.packageName }
+            .filter { it.activityInfo.packageName != context.packageName && (!kidsModeEnabled || kidsAllowedApps.contains(it.activityInfo.packageName)) }
             .map { LaunchableApp(it.loadLabel(pm).toString(), it.activityInfo.packageName) }
             .sortedBy { it.label.lowercase() }
     }
@@ -148,38 +151,33 @@ fun DragonHome() {
                     Text("DRAGON", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Black)
                     Text("  TV", color = homeAccent, fontSize = 25.sp, fontWeight = FontWeight.Light)
                     Spacer(Modifier.weight(1f))
-                    Button(onClick = { settingsOpen = !settingsOpen; captureAction = null }) {
-                        Text(if (settingsOpen) "BACK TO HOME" else "REMOTE SETTINGS", fontSize = 13.sp)
+                    if (kidsModeEnabled) {
+                        Button(onClick = { context.startActivity(Intent(context, KidsModeActivity::class.java)) }) { Text("PARENT CONTROLS", fontSize = 13.sp) }
+                    } else {
+                        Button(onClick = { settingsOpen = !settingsOpen; captureAction = null }) {
+                            Text(if (settingsOpen) "BACK TO HOME" else "REMOTE SETTINGS", fontSize = 13.sp)
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        Button(onClick = { context.startActivity(Intent(context, ProfileManagerActivity::class.java)) }) { Text("PROFILES", fontSize = 13.sp) }
+                        Spacer(Modifier.width(8.dp))
+                        Button(onClick = { context.startActivity(Intent(context, TvActivity::class.java)) }) { Text("DRAGON TV", fontSize = 13.sp) }
+                        Spacer(Modifier.width(8.dp))
+                        Button(onClick = { openAction("MOVIEBOX PRO") }) { Text("MOVIEBOX PRO", fontSize = 13.sp) }
                     }
-                    Spacer(Modifier.width(8.dp))
-                    Button(onClick = { context.startActivity(Intent(context, ProfileManagerActivity::class.java)) }) { Text("PROFILES", fontSize = 13.sp) }
-                    Spacer(Modifier.width(8.dp))
-                    Button(onClick = { context.startActivity(Intent(context, TvActivity::class.java)) }) { Text("DRAGON TV", fontSize = 13.sp) }
-                    Spacer(Modifier.width(8.dp))
-                    Button(onClick = { openAction("MOVIEBOX PRO") }) { Text("MOVIEBOX PRO", fontSize = 13.sp) }
                 }
 
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Button(onClick = { context.startActivity(Intent(context, BrowserActivity::class.java)) }) {
-                        Text("INTERNET BROWSER")
-                    }
-                    Button(onClick = { context.startActivity(Intent(context, FileManagerActivity::class.java)) }) {
-                        Text("FILE MANAGER / APKs")
-                    }
-                    Button(onClick = { context.startActivity(Intent(context, AppStoreActivity::class.java)) }) {
-                        Text("DRAGON APP STORE")
-                    }
-                    Button(onClick = { context.startActivity(Intent(context, ContinueWatchingActivity::class.java)) }) {
-                        Text("CONTINUE WATCHING")
-                    }
-                    Button(onClick = { context.startActivity(Intent(context, DragonFeatureCenterActivity::class.java)) }) {
-                        Text("DRAGON FEATURES")
-                    }
-                    Button(onClick = { context.startActivity(Intent(context, DragonControlCentreActivity::class.java)) }) {
-                        Text("CONTROL CENTRE")
+                if (!kidsModeEnabled) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Button(onClick = { context.startActivity(Intent(context, BrowserActivity::class.java)) }) { Text("INTERNET BROWSER") }
+                        Button(onClick = { context.startActivity(Intent(context, FileManagerActivity::class.java)) }) { Text("FILE MANAGER / APKs") }
+                        Button(onClick = { context.startActivity(Intent(context, AppStoreActivity::class.java)) }) { Text("DRAGON APP STORE") }
+                        Button(onClick = { context.startActivity(Intent(context, ContinueWatchingActivity::class.java)) }) { Text("CONTINUE WATCHING") }
+                        Button(onClick = { context.startActivity(Intent(context, DragonFeatureCenterActivity::class.java)) }) { Text("DRAGON FEATURES") }
+                        Button(onClick = { context.startActivity(Intent(context, DragonControlCentreActivity::class.java)) }) { Text("CONTROL CENTRE") }
+                        Button(onClick = { context.startActivity(Intent(context, KidsModeActivity::class.java)) }) { Text("KIDS MODE") }
                     }
                 }
 
