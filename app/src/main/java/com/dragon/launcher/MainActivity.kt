@@ -211,6 +211,7 @@ fun DragonHome() {
                         Button(onClick = { context.startActivity(Intent(context, DragonExtrasActivity::class.java)) }) { Text("DRAGON STUDIO") }
                         Button(onClick = { context.startActivity(Intent(context, DragonControlCentreActivity::class.java)) }) { Text("CONTROL CENTRE") }
                         Button(onClick = { context.startActivity(Intent(context, KidsModeActivity::class.java)) }) { Text("KIDS MODE") }
+                        Button(onClick = { context.startActivity(Intent(context, DragonGameCentreActivity::class.java)) }) { Text("GAME CENTRE") }
                     }
                 }
 
