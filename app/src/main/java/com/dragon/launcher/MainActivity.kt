@@ -146,6 +146,8 @@ fun DragonHome() {
                         Text(if (settingsOpen) "BACK TO HOME" else "REMOTE SETTINGS", fontSize = 13.sp)
                     }
                     Spacer(Modifier.width(8.dp))
+                    Button(onClick = { context.startActivity(Intent(context, ProfileManagerActivity::class.java)) }) { Text("PROFILES", fontSize = 13.sp) }
+                    Spacer(Modifier.width(8.dp))
                     Button(onClick = { context.startActivity(Intent(context, TvActivity::class.java)) }) { Text("DRAGON TV", fontSize = 13.sp) }
                     Spacer(Modifier.width(8.dp))
                     Button(onClick = { openAction("MOVIEBOX PRO") }) { Text("MOVIEBOX PRO", fontSize = 13.sp) }
@@ -220,6 +222,9 @@ fun DragonHome() {
                         }
                     }
                     Spacer(Modifier.height(20.dp))
+                    val activeProfile = DragonProfiles.active(context)
+                    Text("WELCOME, ${activeProfile.name.uppercase()}", color = homeAccent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(10.dp))
                     Text("YOUR APPS", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(10.dp))
                     if (apps.isEmpty()) Text("No launchable apps were found.", color = Color.LightGray)
