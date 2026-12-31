@@ -36,6 +36,7 @@
         </service>
 
         <activity android:name=".SetupActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity android:name=".KidsAppRequestsActivity" android:exported="false" android:screenOrientation="landscape" />
         <activity android:name=".KidsSafeSearchActivity" android:exported="false" android:screenOrientation="landscape" />
         <activity android:name=".DragonFamilyCalendarActivity" android:exported="false" android:screenOrientation="landscape" />
         <activity android:name=".DragonParentDashboardActivity" android:exported="false" android:screenOrientation="landscape" />
