@@ -184,6 +184,8 @@ fun DragonHome() {
                     Text("  TV", color = homeAccent, fontSize = 25.sp, fontWeight = FontWeight.Light)
                     Spacer(Modifier.weight(1f))
                     if (kidsModeEnabled) {
+                        Button(onClick = { context.startActivity(Intent(context, KidsAppRequestsActivity::class.java)) }) { Text("REQUEST APP", fontSize = 13.sp) }
+                        Spacer(Modifier.width(8.dp))
                         Button(onClick = { context.startActivity(Intent(context, KidsSafeSearchActivity::class.java)) }) { Text("SAFE SEARCH", fontSize = 13.sp) }
                         Spacer(Modifier.width(8.dp))
                         Button(onClick = { context.startActivity(Intent(context, DragonFamilyCalendarActivity::class.java)) }) { Text("FAMILY CALENDAR", fontSize = 13.sp) }
