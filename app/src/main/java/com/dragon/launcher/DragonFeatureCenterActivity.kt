@@ -231,6 +231,8 @@ object DragonAppSecurity {
             Toast.makeText(context, "This app is not allowed in Kids Mode.", Toast.LENGTH_LONG).show()
             return
         }
+        val isKidsMode = DragonProfiles.active(context).isKidsProfile || kids.getBoolean("enabled", false)
+        if (isKidsMode && !DragonKidsTimeLimits.canLaunch(context)) return
         val prefs = context.getSharedPreferences("dragon_features", 0)
         val locked = prefs.getStringSet("locked_apps", emptySet())?.contains(packageName) == true
         val pin = prefs.getString("pin", null)
