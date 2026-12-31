@@ -3,6 +3,7 @@ package com.dragon.launcher
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.view.KeyEvent as AndroidKeyEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -26,13 +27,13 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.nativeKeyEvent
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -56,6 +57,17 @@ data class LaunchableApp(val label: String, val packageName: String)
 @Composable
 fun DragonHome() {
     val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences("remote_button_mappings", 0) }
+    val mappings = remember {
+        mutableStateMapOf<String, Int>().apply {
+            listOf("HOME", "DRAGON TV", "MOVIEBOX PRO").forEach { action ->
+                val stored = prefs.getInt(action, -1)
+                if (stored >= 0) put(action, stored)
+            }
+        }
+    }
+    var settingsOpen by remember { mutableStateOf(false) }
+    var captureAction by remember { mutableStateOf<String?>(null) }
     val apps = remember {
         val pm = context.packageManager
         val tvIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER)
@@ -66,48 +78,113 @@ fun DragonHome() {
             .map { LaunchableApp(it.loadLabel(pm).toString(), it.activityInfo.packageName) }
             .sortedBy { it.label.lowercase() }
     }
+
+    fun openAction(action: String) {
+        when (action) {
+            "HOME" -> settingsOpen = false
+            "DRAGON TV" -> context.startActivity(Intent(context, TvActivity::class.java))
+            "MOVIEBOX PRO" -> {
+                val installed = apps.firstOrNull { it.label.contains("MovieBox", ignoreCase = true) }
+                val launchIntent = installed?.let { context.packageManager.getLaunchIntentForPackage(it.packageName) }
+                if (launchIntent != null) context.startActivity(launchIntent)
+                else context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.movieboxpro.app/apk")))
+            }
+        }
+    }
+
     MaterialTheme {
         Surface(Modifier.fillMaxSize(), color = Night) {
-            Column(Modifier.fillMaxSize().padding(horizontal = 42.dp, vertical = 28.dp)) {
+            Column(
+                Modifier.fillMaxSize().padding(horizontal = 42.dp, vertical = 28.dp)
+                    .onPreviewKeyEvent { event ->
+                        val native = event.nativeKeyEvent
+                        if (event.type == androidx.compose.ui.input.key.KeyEventType.KeyDown) {
+                            val action = mappings.entries.firstOrNull { it.value == native.keyCode }?.key
+                            if (action != null && captureAction == null) {
+                                openAction(action)
+                                true
+                            } else if (captureAction != null && native.keyCode != AndroidKeyEvent.KEYCODE_BACK &&
+                                native.keyCode != AndroidKeyEvent.KEYCODE_DPAD_CENTER &&
+                                native.keyCode != AndroidKeyEvent.KEYCODE_ENTER) {
+                                val selected = captureAction!!
+                                mappings[selected] = native.keyCode
+                                prefs.edit().putInt(selected, native.keyCode).apply()
+                                captureAction = null
+                                true
+                            } else false
+                        } else false
+                    }
+            ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("DRAGON", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Black)
                     Text("  TV", color = Accent, fontSize = 25.sp, fontWeight = FontWeight.Light)
                     Spacer(Modifier.weight(1f))
-                    Button(onClick = { context.startActivity(Intent(context, TvActivity::class.java)) }) { Text("OPEN DRAGON TV", fontSize = 13.sp) }
-                    Spacer(Modifier.width(10.dp))
-                    Button(onClick = {
-                        val installed = apps.firstOrNull { it.label.contains("MovieBox", ignoreCase = true) }
-                        val launchIntent = installed?.let { context.packageManager.getLaunchIntentForPackage(it.packageName) }
-                        if (launchIntent != null) context.startActivity(launchIntent)
-                        else context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.movieboxpro.app/apk")))
-                    }) { Text("MOVIEBOX PRO", fontSize = 13.sp) }
-                }
-                Spacer(Modifier.height(24.dp))
-                Box(Modifier.fillMaxWidth().weight(0.9f).clip(RoundedCornerShape(22.dp))
-                    .background(Brush.linearGradient(listOf(Color(0xFF173B59), Color(0xFF182338), Color(0xFF3A2146))))
-                    .padding(30.dp), contentAlignment = Alignment.BottomStart) {
-                    Column {
-                        Text("YOUR ENTERTAINMENT, YOUR WAY", color = Accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                        Spacer(Modifier.height(8.dp))
-                        Text("Welcome to Dragon", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Bold)
-                        Text("Your apps and entertainment in one place.", color = Color.LightGray, fontSize = 16.sp)
+                    Button(onClick = { settingsOpen = !settingsOpen; captureAction = null }) {
+                        Text(if (settingsOpen) "BACK TO HOME" else "REMOTE SETTINGS", fontSize = 13.sp)
                     }
+                    Spacer(Modifier.width(8.dp))
+                    Button(onClick = { context.startActivity(Intent(context, TvActivity::class.java)) }) { Text("DRAGON TV", fontSize = 13.sp) }
+                    Spacer(Modifier.width(8.dp))
+                    Button(onClick = { openAction("MOVIEBOX PRO") }) { Text("MOVIEBOX PRO", fontSize = 13.sp) }
                 }
-                Spacer(Modifier.height(20.dp))
-                Text("YOUR APPS", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(10.dp))
-                if (apps.isEmpty()) Text("No launchable apps were found.", color = Color.LightGray)
-                else LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(vertical = 8.dp)) {
-                    items(apps, key = { it.packageName }) { app ->
-                        AppTile(app) {
-                            context.packageManager.getLaunchIntentForPackage(app.packageName)?.let(context::startActivity)
+
+                if (settingsOpen) {
+                    Spacer(Modifier.height(24.dp))
+                    Text("FIRE TV REMOTE SETTINGS", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(8.dp))
+                    Text("Choose an action, then press the remote button you want to assign to it.", color = Color.LightGray, fontSize = 15.sp)
+                    Spacer(Modifier.height(18.dp))
+                    listOf("HOME", "DRAGON TV", "MOVIEBOX PRO").forEach { action ->
+                        Row(Modifier.fillMaxWidth().padding(vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(action, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                                Text(mappings[action]?.let { "Assigned: ${AndroidKeyEvent.keyCodeToString(it)}" } ?: "Not assigned",
+                                    color = Color.LightGray, fontSize = 12.sp)
+                            }
+                            Button(onClick = { captureAction = action }) {
+                                Text(if (captureAction == action) "PRESS A BUTTON…" else "ASSIGN BUTTON")
+                            }
+                            Spacer(Modifier.width(8.dp))
+                            Button(onClick = {
+                                mappings.remove(action)
+                                prefs.edit().remove(action).apply()
+                                if (captureAction == action) captureAction = null
+                            }) { Text("CLEAR") }
                         }
                     }
+                    if (captureAction != null) {
+                        Spacer(Modifier.height(12.dp))
+                        Text("Waiting for a remote button for ${captureAction}. Press Back to cancel.", color = Accent, fontSize = 14.sp)
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    Text("Mappings work only while Dragon Launcher is open or in the foreground. Fire OS does not allow ordinary apps to remap every dedicated shortcut or system button globally.", color = Color.Gray, fontSize = 12.sp)
+                } else {
+                    Spacer(Modifier.height(24.dp))
+                    Box(Modifier.fillMaxWidth().weight(0.9f).clip(RoundedCornerShape(22.dp))
+                        .background(Brush.linearGradient(listOf(Color(0xFF173B59), Color(0xFF182338), Color(0xFF3A2146))))
+                        .padding(30.dp), contentAlignment = Alignment.BottomStart) {
+                        Column {
+                            Text("YOUR ENTERTAINMENT, YOUR WAY", color = Accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Spacer(Modifier.height(8.dp))
+                            Text("Welcome to Dragon", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Bold)
+                            Text("Your apps and entertainment in one place.", color = Color.LightGray, fontSize = 16.sp)
+                        }
+                    }
+                    Spacer(Modifier.height(20.dp))
+                    Text("YOUR APPS", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(10.dp))
+                    if (apps.isEmpty()) Text("No launchable apps were found.", color = Color.LightGray)
+                    else LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(vertical = 8.dp)) {
+                        items(apps, key = { it.packageName }) { app ->
+                            AppTile(app) {
+                                context.packageManager.getLaunchIntentForPackage(app.packageName)?.let(context::startActivity)
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    Text("Use the Fire TV remote to move between apps and press Select to open.", color = Color.Gray, fontSize = 12.sp)
+                    Text("MovieBox Pro opens if installed, or its official APK page otherwise.", color = Color.LightGray, fontSize = 11.sp)
                 }
-                Spacer(Modifier.height(10.dp))
-                Text("Use the Fire TV remote to move between apps and press Select to open.", color = Color.Gray, fontSize = 12.sp)
-                Spacer(Modifier.height(6.dp))
-                Text("MovieBox Pro: opens the installed app, or its official APK page if it is not installed. Download and install it there; it will then appear under Your Apps.", color = Color.LightGray, fontSize = 11.sp)
             }
         }
     }
