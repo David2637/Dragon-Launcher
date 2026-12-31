@@ -26,16 +26,16 @@ class DragonFamilyCalendarActivity : ComponentActivity() {
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(28, 20, 28, 20); setBackgroundColor(0xFF080D19.toInt()) }
         root.addView(TextView(this).apply { text = "DRAGON FAMILY CALENDAR"; textSize = 27f; setTextColor(-1) })
         root.addView(TextView(this).apply { text = "A shared calendar stored on this device."; textSize = 14f; setTextColor(0xFFBFC9D8.toInt()); setPadding(0, 6, 0, 12) })
-        extrasButton(root, "＋ ADD FAMILY EVENT") { addEvent() }
+        calendarButton(root, "＋ ADD FAMILY EVENT") { addEvent() }
         val scroll = android.widget.ScrollView(this)
         list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         scroll.addView(list); root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        extrasButton(root, "BACK") { finish() }
+        calendarButton(root, "BACK") { finish() }
         setContentView(root)
         load()
     }
 
-    private fun addEvent() {
+    private fun calendarButton(parent: LinearLayout, label: String, action: () -> Unit) {\n        parent.addView(Button(this).apply { text = label; isFocusable = true; setOnClickListener { action() } }, LinearLayout.LayoutParams(-1, -2))\n    }\n\n    private fun addEvent() {
         val panel = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(8, 4, 8, 4) }
         val title = EditText(this).apply { hint = "Event name"; setSingleLine(true) }
         val date = EditText(this).apply { hint = "Date and time (YYYY-MM-DD HH:mm)"; setSingleLine(true) }
