@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -71,7 +72,7 @@ fun DragonHome() {
                     Text("DRAGON", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Black)
                     Text("  TV", color = Accent, fontSize = 25.sp, fontWeight = FontWeight.Light)
                     Spacer(Modifier.weight(1f))
-                    Text("HOME     TV GUIDE     APPS     SETTINGS", color = Color.LightGray, fontSize = 13.sp)
+                    Button(onClick = { context.startActivity(Intent(context, TvActivity::class.java)) }) { Text("OPEN DRAGON TV", fontSize = 13.sp) }
                 }
                 Spacer(Modifier.height(24.dp))
                 Box(Modifier.fillMaxWidth().weight(0.9f).clip(RoundedCornerShape(22.dp))
