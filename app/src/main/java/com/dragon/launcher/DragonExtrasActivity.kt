@@ -84,6 +84,9 @@ class DragonExtrasActivity : ComponentActivity() {
         extrasButton(content, "DRAGON VOICE ASSISTANT") { startActivity(Intent(this, DragonFeatureCenterActivity::class.java)) }
         extrasButton(content, "KIDS ACTIVITY REPORT") { showKidsReport() }
         extrasButton(content, "KIDS MODE SETTINGS") { startActivity(Intent(this, KidsModeActivity::class.java)) }
+        extrasButton(content, "KIDS SAFE SEARCH") { startActivity(Intent(this, KidsSafeSearchActivity::class.java)) }
+        extrasButton(content, "FAMILY CALENDAR") { startActivity(Intent(this, DragonFamilyCalendarActivity::class.java)) }
+        extrasButton(content, "PARENT DASHBOARD") { startActivity(Intent(this, DragonParentDashboardActivity::class.java)) }
 
         extrasSection(content, "GAMING")
         extrasButton(content, "DRAGON CONTROLLER MANAGER") { startActivity(Intent(this, DragonControllerManagerActivity::class.java)) }
