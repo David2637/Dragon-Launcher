@@ -2,6 +2,8 @@ package com.dragon.launcher
 
 import android.content.Intent
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import android.view.Gravity
 import android.view.View
@@ -18,6 +20,25 @@ class SetupActivity : ComponentActivity() {
     private var step = 0
     private var profileName = "Main Profile"
     private var selectedTheme = "midnight"
+    private var tourSlide = 0
+    private val tourHandler = Handler(Looper.getMainLooper())
+    private val tourSlides = listOf(
+        "YOUR ENTERTAINMENT, TOGETHER" to "Open Dragon TV and MovieBox Pro from one simple home screen.",
+        "PICK UP WHERE YOU LEFT OFF" to "Keep a personal Continue Watching list for each profile.",
+        "YOUR APPS, YOUR WAY" to "Browse installed apps, use the built-in browser and manage downloaded APK files.",
+        "DISCOVER MORE" to "Explore Dragon App Store shortcuts and search for apps available on your device.",
+        "MAKE IT YOURS" to "Use voice search where supported, choose themes, create profiles and explore Dragon Features.",
+        "MADE FOR YOUR REMOTE" to "Navigate Dragon Launcher from your Fire TV remote. Some Home-button features depend on Fire OS support."
+    )
+    private val tourAdvance = object : Runnable {
+        override fun run() {
+            if (step == 1) {
+                tourSlide = (tourSlide + 1) % tourSlides.size
+                renderTourSlide()
+                tourHandler.postDelayed(this, 4200)
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -37,13 +58,14 @@ class SetupActivity : ComponentActivity() {
             setTypeface(null, android.graphics.Typeface.BOLD)
         })
         root.addView(TextView(this).apply {
-            text = "LAUNCHER SETUP  •  STEP ${step + 1} OF 4"
+            text = "LAUNCHER SETUP  •  STEP ${step + 1} OF 5"
             textSize = 13f; setTextColor(0xFF42B7D8.toInt()); setPadding(0, 8, 0, 20)
         })
         when (step) {
             0 -> welcomePage()
-            1 -> profilePage()
-            2 -> themePage()
+            1 -> featureTourPage()
+            2 -> profilePage()
+            3 -> themePage()
             else -> finishPage()
         }
     }
@@ -68,8 +90,58 @@ class SetupActivity : ComponentActivity() {
 
     private fun welcomePage() {
         heading("Welcome to Dragon Launcher", "Let's get your Fire TV ready. This quick setup helps you choose a profile, pick a look and find the optional launcher settings.")
-        button("GET STARTED") { step = 1; render() }
+        button("WATCH INTRO") { step = 1; tourSlide = 0; render() }
         button("SKIP SETUP") { completeSetup() }
+    }
+
+
+    private fun featureTourPage() {
+        heading("Discover Dragon Launcher", "Here is a quick animated tour of what you can do.")
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(26, 22, 26, 22)
+            setBackgroundColor(0xFF172B45.toInt())
+        }
+        val title = TextView(this).apply {
+            textSize = 25f
+            setTextColor(0xFF42B7D8.toInt())
+            setTypeface(null, android.graphics.Typeface.BOLD)
+            gravity = Gravity.CENTER
+        }
+        val description = TextView(this).apply {
+            textSize = 18f
+            setTextColor(0xFFFFFFFF.toInt())
+            gravity = Gravity.CENTER
+            setPadding(0, 14, 0, 0)
+        }
+        panel.addView(title, LinearLayout.LayoutParams(-1, -2))
+        panel.addView(description, LinearLayout.LayoutParams(-1, -2))
+        root.addView(panel, LinearLayout.LayoutParams(-1, 0, 1f).apply { bottomMargin = 16 })
+        val slide = tourSlides[tourSlide]
+        title.text = slide.first
+        description.text = slide.second
+        panel.alpha = 0f
+        panel.translationY = 24f
+        panel.animate().alpha(1f).translationY(0f).setDuration(650).start()
+        button("SKIP INTRO") { tourHandler.removeCallbacks(tourAdvance); step = 2; render() }
+        button("CONTINUE TO SETUP") { tourHandler.removeCallbacks(tourAdvance); step = 2; render() }
+        tourHandler.removeCallbacks(tourAdvance)
+        tourHandler.postDelayed(tourAdvance, 4200)
+    }
+
+    private fun renderTourSlide() {
+        if (step == 1) render()
+    }
+
+    override fun onPause() {
+        tourHandler.removeCallbacks(tourAdvance)
+        super.onPause()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (step == 1) tourHandler.postDelayed(tourAdvance, 4200)
     }
 
     private fun profilePage() {
@@ -83,7 +155,7 @@ class SetupActivity : ComponentActivity() {
             profileName = input.text.toString().trim().ifBlank { "Main Profile" }
             step = 2; render()
         }
-        button("BACK") { step = 0; render() }
+        button("BACK") { step = 1; render() }
     }
 
     private fun themePage() {
