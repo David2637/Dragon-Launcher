@@ -67,7 +67,7 @@ data class LaunchableApp(val label: String, val packageName: String)
 fun DragonHome() {
     val context = LocalContext.current
     val kidsPrefs = remember { context.getSharedPreferences("dragon_kids", 0) }
-    val kidsModeEnabled = remember { kidsPrefs.getBoolean("enabled", false) }
+    val kidsModeEnabled = remember { DragonProfiles.active(context).isKidsProfile || kidsPrefs.getBoolean("enabled", false) }
     val kidsAllowedApps = remember { kidsPrefs.getStringSet("allowed_apps", emptySet())?.toSet() ?: emptySet() }
     val selectedTheme = remember { context.getSharedPreferences("dragon_features", 0).getString("theme", "midnight") ?: "midnight" }
     val homeNight = when (selectedTheme) {
