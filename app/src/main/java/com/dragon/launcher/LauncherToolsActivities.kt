@@ -1,13 +1,18 @@
 package com.dragon.launcher
 
 import android.app.Activity
+import android.app.DownloadManager
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.os.Environment
 import android.provider.DocumentsContract
 import android.view.Gravity
 import android.view.ViewGroup
+import android.webkit.CookieManager
+import android.webkit.URLUtil
 import android.webkit.WebChromeClient
+import android.webkit.DownloadListener
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
@@ -43,6 +48,7 @@ class BrowserActivity : ComponentActivity() {
         bar.addView(Button(this).apply { text = "GO"; setOnClickListener { loadAddress() } })
         bar.addView(Button(this).apply { text = "BACK"; setOnClickListener { if (browser.canGoBack()) browser.goBack() } })
         bar.addView(Button(this).apply { text = "HOME"; setOnClickListener { browser.loadUrl("https://www.google.com") } })
+        bar.addView(Button(this).apply { text = "DOWNLOADS"; setOnClickListener { openDownloads() } })
         root.addView(bar)
         browser = WebView(this).apply {
             settings.javaScriptEnabled = true
@@ -51,6 +57,9 @@ class BrowserActivity : ComponentActivity() {
             settings.useWideViewPort = true
             settings.loadWithOverviewMode = true
             webChromeClient = WebChromeClient()
+            setDownloadListener(DownloadListener { url, userAgent, contentDisposition, mimeType, _ ->
+                queueDownload(url, userAgent, contentDisposition, mimeType)
+            })
             webViewClient = object : WebViewClient() {
                 override fun onPageFinished(view: WebView, url: String) { address.setText(url) }
             }
@@ -58,6 +67,41 @@ class BrowserActivity : ComponentActivity() {
         root.addView(browser, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         setContentView(root)
         browser.loadUrl("https://www.google.com")
+    }
+
+    private fun queueDownload(url: String, userAgent: String?, contentDisposition: String?, mimeType: String?) {
+        try {
+            val filename = URLUtil.guessFileName(url, contentDisposition, mimeType)
+                .replace(Regex("[^A-Za-z0-9._() -]"), "_")
+                .take(120)
+                .ifBlank { "download" }
+            val request = DownloadManager.Request(Uri.parse(url)).apply {
+                setTitle(filename)
+                setDescription("Downloading with Dragon Browser")
+                setMimeType(mimeType ?: "application/octet-stream")
+                setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, filename)
+                setAllowedOverMetered(true)
+                setAllowedOverRoaming(false)
+                val cookies = CookieManager.getInstance().getCookie(url)
+                if (!cookies.isNullOrBlank()) addRequestHeader("Cookie", cookies)
+                if (!userAgent.isNullOrBlank()) addRequestHeader("User-Agent", userAgent)
+                addRequestHeader("Accept", "*/*")
+            }
+            val manager = getSystemService(DOWNLOAD_SERVICE) as DownloadManager
+            manager.enqueue(request)
+            Toast.makeText(this, "Download started: $filename", Toast.LENGTH_LONG).show()
+        } catch (_: Exception) {
+            Toast.makeText(this, "Could not start this download.", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun openDownloads() {
+        try {
+            startActivity(Intent(DownloadManager.ACTION_VIEW_DOWNLOADS))
+        } catch (_: Exception) {
+            Toast.makeText(this, "Open the Fire TV Downloads folder to find saved files.", Toast.LENGTH_LONG).show()
+        }
     }
 
     private fun loadAddress() {
