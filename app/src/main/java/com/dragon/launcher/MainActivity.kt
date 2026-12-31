@@ -47,11 +47,17 @@ import androidx.compose.ui.unit.sp
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (!getSharedPreferences("dragon_setup", MODE_PRIVATE).getBoolean("completed", false)) {
+            startActivity(Intent(this, SetupActivity::class.java))
+            finish()
+        }
     }
 
     override fun onResume() {
         super.onResume()
-        setContent { DragonHome() }
+        if (!isFinishing && getSharedPreferences("dragon_setup", MODE_PRIVATE).getBoolean("completed", false)) {
+            setContent { DragonHome() }
+        }
     }
 }
 
