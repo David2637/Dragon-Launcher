@@ -224,6 +224,12 @@ class DragonScreensaverActivity : ComponentActivity() {
 
 object DragonAppSecurity {
     fun launch(context: android.content.Context, packageName: String) {
+        val kids = context.getSharedPreferences("dragon_kids", 0)
+        if (kids.getBoolean("enabled", false) &&
+            kids.getStringSet("allowed_apps", emptySet())?.contains(packageName) != true) {
+            Toast.makeText(context, "This app is not allowed in Kids Mode.", Toast.LENGTH_LONG).show()
+            return
+        }
         val prefs = context.getSharedPreferences("dragon_features", 0)
         val locked = prefs.getStringSet("locked_apps", emptySet())?.contains(packageName) == true
         val pin = prefs.getString("pin", null)
