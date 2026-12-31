@@ -2,6 +2,7 @@ package com.dragon.launcher
 
 import android.app.AlertDialog
 import android.content.Intent
+import android.graphics.BitmapFactory
 import android.widget.EditText
 import android.widget.Toast
 import android.net.Uri
@@ -10,6 +11,7 @@ import android.provider.Settings
 import android.view.KeyEvent as AndroidKeyEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
@@ -38,6 +40,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -79,6 +83,12 @@ fun DragonHome() {
     val profileTheme = remember { context.getSharedPreferences("dragon_profile_themes", 0).getString(activeProfile.id, "") ?: "" }
     val selectedTheme = remember { if (profileTheme.isNotBlank()) profileTheme else context.getSharedPreferences("dragon_features", 0).getString("theme", "midnight") ?: "midnight" }
     val homeLayoutPrefs = remember { context.getSharedPreferences("dragon_home_layout", 0) }
+    val customWallpaper = remember {
+        val saved = context.getSharedPreferences("dragon_features", 0).getString("custom_wallpaper_uri", null)
+        try {
+            if (saved.isNullOrBlank()) null else context.contentResolver.openInputStream(Uri.parse(saved))?.use { BitmapFactory.decodeStream(it)?.asImageBitmap() }
+        } catch (_: Exception) { null }
+    }
     val homeNight = when (selectedTheme) {
         "red" -> Color(0xFF19090D)
         "blue" -> Color(0xFF071725)
@@ -245,6 +255,10 @@ fun DragonHome() {
                         Box(Modifier.fillMaxWidth().weight(0.9f).clip(RoundedCornerShape(22.dp))
                             .background(Brush.linearGradient(listOf(Color(0xFF173B59), Color(0xFF182338), Color(0xFF3A2146))))
                             .padding(30.dp), contentAlignment = Alignment.BottomStart) {
+                            if (customWallpaper != null) {
+                                Image(bitmap = customWallpaper, contentDescription = "Dragon custom wallpaper",
+                                    modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                            }
                             Column {
                                 Text("YOUR ENTERTAINMENT, YOUR WAY", color = homeAccent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                 Spacer(Modifier.height(8.dp))
