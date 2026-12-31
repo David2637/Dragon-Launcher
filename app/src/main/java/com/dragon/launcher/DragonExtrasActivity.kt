@@ -314,3 +314,26 @@ object DragonActivityLog {
         prefs.edit().putString("events", next.toString()).apply()
     }
 }
+
+
+class DragonStartupActivity : ComponentActivity() {
+    private val handler = android.os.Handler(android.os.Looper.getMainLooper())
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val title = TextView(this).apply {
+            text = "DRAGON\nLAUNCHER"
+            textSize = 34f
+            gravity = Gravity.CENTER
+            setTextColor(-1)
+            setBackgroundColor(0xFF080D19.toInt())
+            alpha = 0f
+        }
+        setContentView(title)
+        title.animate().alpha(1f).setDuration(650).start()
+        handler.postDelayed({
+            startActivity(Intent(this, MainActivity::class.java).putExtra("skip_startup_animation", true))
+            finish()
+        }, 1500L)
+    }
+    override fun onDestroy() { handler.removeCallbacksAndMessages(null); super.onDestroy() }
+}
