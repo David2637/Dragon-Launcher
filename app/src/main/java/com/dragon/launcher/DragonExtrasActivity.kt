@@ -11,6 +11,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import android.widget.VideoView
 import androidx.activity.ComponentActivity
 import org.json.JSONArray
 import org.json.JSONObject
@@ -36,6 +37,7 @@ class DragonExtrasActivity : ComponentActivity() {
     private val backupRequest = 8301
     private val restoreRequest = 8302
     private val wallpaperRequest = 8303
+    private val startupVideoRequest = 8304
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -67,6 +69,16 @@ class DragonExtrasActivity : ComponentActivity() {
             Toast.makeText(this, "Startup animation " + if (enabled) "enabled" else "disabled", Toast.LENGTH_SHORT).show()
             render()
         }
+        extrasButton(content, "CHOOSE CUSTOM STARTUP VIDEO") { chooseStartupVideo() }
+        extrasButton(content, "PREVIEW STARTUP VIDEO") {
+            if (featurePrefs.getString("custom_startup_video_uri", null).isNullOrBlank()) {
+                Toast.makeText(this, "Choose a video first.", Toast.LENGTH_SHORT).show()
+            } else startActivity(Intent(this, DragonStartupActivity::class.java).putExtra("preview_only", true))
+        }
+        extrasButton(content, "CLEAR CUSTOM STARTUP VIDEO") {
+            featurePrefs.edit().remove("custom_startup_video_uri").apply()
+            Toast.makeText(this, "Custom startup video cleared.", Toast.LENGTH_SHORT).show()
+        }
 
         extrasSection(content, "VOICE & FAMILY")
         extrasButton(content, "DRAGON VOICE ASSISTANT") { startActivity(Intent(this, DragonFeatureCenterActivity::class.java)) }
@@ -83,6 +95,15 @@ class DragonExtrasActivity : ComponentActivity() {
         extrasSection(content, "SCREENSAVER")
         extrasButton(content, "PREVIEW DRAGON SCREENSAVER") { startActivity(Intent(this, DragonScreensaverActivity::class.java)) }
         extrasButton(content, "BACK TO DRAGON HOME") { finish() }
+    }
+
+    private fun chooseStartupVideo() {
+        val pick = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "video/*"
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+        }
+        startActivityForResult(pick, startupVideoRequest)
     }
 
     private fun wallpaperStudio() {
@@ -235,6 +256,12 @@ class DragonExtrasActivity : ComponentActivity() {
                     featurePrefs.edit().putString("custom_wallpaper_uri", uri.toString()).apply()
                     Toast.makeText(this, "Photo saved as your Dragon wallpaper selection.", Toast.LENGTH_LONG).show()
                 }
+                startupVideoRequest -> {
+                    contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    featurePrefs.edit().putString("custom_startup_video_uri", uri.toString()).apply()
+                    Toast.makeText(this, "Custom startup video saved. It will play when Dragon starts.", Toast.LENGTH_LONG).show()
+                    render()
+                }
             }
         } catch (error: Exception) {
             Toast.makeText(this, error.message ?: "Could not complete that action.", Toast.LENGTH_LONG).show()
@@ -318,22 +345,69 @@ object DragonActivityLog {
 
 class DragonStartupActivity : ComponentActivity() {
     private val handler = android.os.Handler(android.os.Looper.getMainLooper())
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        val title = TextView(this).apply {
-            text = "DRAGON\nLAUNCHER"
-            textSize = 34f
-            gravity = Gravity.CENTER
-            setTextColor(-1)
-            setBackgroundColor(0xFF080D19.toInt())
-            alpha = 0f
-        }
-        setContentView(title)
-        title.animate().alpha(1f).setDuration(650).start()
-        handler.postDelayed({
+    private var previewOnly = false
+    private var completed = false
+
+    private fun finishIntro() {
+        if (completed || isFinishing) return
+        completed = true
+        if (previewOnly) finish()
+        else {
             startActivity(Intent(this, MainActivity::class.java).putExtra("skip_startup_animation", true))
             finish()
-        }, 1500L)
+        }
     }
-    override fun onDestroy() { handler.removeCallbacksAndMessages(null); super.onDestroy() }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        previewOnly = intent.getBooleanExtra("preview_only", false)
+        val videoUri = getSharedPreferences("dragon_features", MODE_PRIVATE)
+            .getString("custom_startup_video_uri", null)
+        if (!videoUri.isNullOrBlank()) {
+            val video = VideoView(this)
+            val skip = Button(this).apply {
+                text = "SKIP INTRO"
+                isFocusable = true
+                setOnClickListener { video.stopPlayback(); finishIntro() }
+            }
+            val frame = android.widget.FrameLayout(this).apply {
+                setBackgroundColor(0xFF080D19.toInt())
+                addView(video, android.widget.FrameLayout.LayoutParams(-1, -1))
+                addView(skip, android.widget.FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.END).apply {
+                    setMargins(0, 0, 28, 24)
+                })
+            }
+            setContentView(frame)
+            video.setOnErrorListener { _, _, _ ->
+                Toast.makeText(this, "Startup video could not be played. Opening Dragon Home.", Toast.LENGTH_SHORT).show()
+                finishIntro()
+                true
+            }
+            video.setOnCompletionListener { finishIntro() }
+            try {
+                video.setVideoURI(Uri.parse(videoUri))
+                video.setOnPreparedListener { player ->
+                    player.isLooping = false
+                    video.start()
+                }
+            } catch (_: Exception) { finishIntro() }
+        } else {
+            val title = TextView(this).apply {
+                text = "DRAGON\nLAUNCHER"
+                textSize = 34f
+                gravity = Gravity.CENTER
+                setTextColor(-1)
+                setBackgroundColor(0xFF080D19.toInt())
+                alpha = 0f
+            }
+            setContentView(title)
+            title.animate().alpha(1f).setDuration(650).start()
+            handler.postDelayed({ finishIntro() }, 1500L)
+        }
+    }
+
+    override fun onDestroy() {
+        handler.removeCallbacksAndMessages(null)
+        super.onDestroy()
+    }
 }
