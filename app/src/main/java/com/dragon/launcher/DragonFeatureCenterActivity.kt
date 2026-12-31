@@ -76,6 +76,8 @@ class DragonFeatureCenterActivity : ComponentActivity() {
         }
 
         section(content, "PARENTAL CONTROLS")
+        button(content, "OPEN DRAGON KIDS MODE") { startActivity(Intent(this, KidsModeActivity::class.java)) }
+
         button(content, "SET / CHANGE PARENTAL PIN") { setPin() }
         button(content, "CHOOSE APPS TO LOCK") { chooseLockedApps() }
         button(content, "CLEAR PARENTAL PIN AND APP LOCKS") {
