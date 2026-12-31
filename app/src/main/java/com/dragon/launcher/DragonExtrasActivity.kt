@@ -85,6 +85,9 @@ class DragonExtrasActivity : ComponentActivity() {
         extrasButton(content, "KIDS ACTIVITY REPORT") { showKidsReport() }
         extrasButton(content, "KIDS MODE SETTINGS") { startActivity(Intent(this, KidsModeActivity::class.java)) }
 
+        extrasSection(content, "GAMING")
+        extrasButton(content, "DRAGON CONTROLLER MANAGER") { startActivity(Intent(this, DragonControllerManagerActivity::class.java)) }
+
         extrasSection(content, "DEVICE & APP MANAGEMENT")
         extrasButton(content, "DEVICE MONITOR") { startActivity(Intent(this, DragonControlCentreActivity::class.java)) }
         extrasButton(content, "DRAGON APK MANAGER") { startActivity(Intent(this, FileManagerActivity::class.java)) }
