@@ -171,7 +171,7 @@ class DragonExtrasActivity : ComponentActivity() {
 
     private fun backupJson(): String {
         val names = listOf("dragon_setup", "dragon_features", "dragon_kids", "dragon_profiles",
-            "dragon_profile_themes", "dragon_home_layout", "dragon_recent_apps", "dragon_watchlist_${profile.id}",
+            "dragon_profile_themes", "dragon_home_layout", "dragon_recent_apps", "dragon_watchlist_${profile.id}", "dragon_continue_watching_${profile.id}",
             "dragon_kids_activity", "remote_button_mappings")
         val root = JSONObject().put("format", "dragon-launcher-backup").put("version", 1)
         val data = JSONObject()
