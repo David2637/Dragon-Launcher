@@ -178,6 +178,9 @@ fun DragonHome() {
                     Button(onClick = { context.startActivity(Intent(context, DragonFeatureCenterActivity::class.java)) }) {
                         Text("DRAGON FEATURES")
                     }
+                    Button(onClick = { context.startActivity(Intent(context, DragonControlCentreActivity::class.java)) }) {
+                        Text("CONTROL CENTRE")
+                    }
                 }
 
                 if (settingsOpen) {
