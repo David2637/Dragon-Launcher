@@ -148,6 +148,21 @@ fun DragonHome() {
                     Button(onClick = { openAction("MOVIEBOX PRO") }) { Text("MOVIEBOX PRO", fontSize = 13.sp) }
                 }
 
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Button(onClick = { context.startActivity(Intent(context, BrowserActivity::class.java)) }) {
+                        Text("INTERNET BROWSER")
+                    }
+                    Button(onClick = { context.startActivity(Intent(context, FileManagerActivity::class.java)) }) {
+                        Text("FILE MANAGER / APKs")
+                    }
+                    Button(onClick = { context.startActivity(Intent(context, AppStoreActivity::class.java)) }) {
+                        Text("DRAGON APP STORE")
+                    }
+                }
+
                 if (settingsOpen) {
                     Spacer(Modifier.height(24.dp))
                     Text("FIRE TV REMOTE SETTINGS", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
