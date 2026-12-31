@@ -40,7 +40,7 @@ class KidsSafeSearchActivity : ComponentActivity() {
         })
         val controls = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         search = EditText(this).apply {
-            hint = "Search the web safely"; singleLine = true
+            hint = "Search the web safely"; setSingleLine(true)
             imeOptions = EditorInfo.IME_ACTION_SEARCH
             setTextColor(Color.WHITE); setHintTextColor(0xFF9AA8BA.toInt())
             setOnEditorActionListener { _, action, event ->
