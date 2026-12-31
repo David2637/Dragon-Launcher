@@ -39,6 +39,7 @@
         <activity android:name=".DragonExtrasActivity" android:exported="false" android:screenOrientation="landscape" />
         <activity android:name=".DragonWatchlistActivity" android:exported="false" android:screenOrientation="landscape" />
         <activity android:name=".DragonRecentAppsActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity android:name=".DragonControllerManagerActivity" android:exported="false" android:screenOrientation="landscape" />
         <activity android:name=".DragonGameCentreActivity" android:exported="false" android:screenOrientation="landscape" />
         <activity android:name=".DragonStartupActivity" android:exported="false" android:screenOrientation="landscape" />
         <activity android:name=".ProfileManagerActivity" android:exported="false" android:screenOrientation="landscape" />
