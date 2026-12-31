@@ -59,6 +59,7 @@ class DragonParentDashboardActivity : ComponentActivity() {
         dashboardButton(root, "KIDS TIME LIMITS & BEDTIME") { startActivity(Intent(this, KidsTimeLimitsActivity::class.java)) }
         dashboardButton(root, "KIDS ACTIVITY REPORT") { showActivityReport(events) }
         dashboardButton(root, "MANAGE FAMILY CALENDAR") { startActivity(Intent(this, DragonFamilyCalendarActivity::class.java)) }
+        dashboardButton(root, "REVIEW KIDS APP REQUESTS") { startActivity(Intent(this, KidsAppRequestsActivity::class.java).putExtra("parent_mode", true)) }
         dashboardButton(root, "KIDS SAFE SEARCH") { startActivity(Intent(this, KidsSafeSearchActivity::class.java)) }
         dashboardButton(root, "BACK") { finish() }
         setContentView(root)
