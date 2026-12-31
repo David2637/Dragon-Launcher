@@ -1,6 +1,7 @@
 package com.dragon.launcher
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -73,6 +74,13 @@ fun DragonHome() {
                     Text("  TV", color = Accent, fontSize = 25.sp, fontWeight = FontWeight.Light)
                     Spacer(Modifier.weight(1f))
                     Button(onClick = { context.startActivity(Intent(context, TvActivity::class.java)) }) { Text("OPEN DRAGON TV", fontSize = 13.sp) }
+                    Spacer(Modifier.width(10.dp))
+                    Button(onClick = {
+                        val installed = apps.firstOrNull { it.label.contains("MovieBox", ignoreCase = true) }
+                        val launchIntent = installed?.let { context.packageManager.getLaunchIntentForPackage(it.packageName) }
+                        if (launchIntent != null) context.startActivity(launchIntent)
+                        else context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.movieboxpro.app/apk")))
+                    }) { Text("MOVIEBOX PRO", fontSize = 13.sp) }
                 }
                 Spacer(Modifier.height(24.dp))
                 Box(Modifier.fillMaxWidth().weight(0.9f).clip(RoundedCornerShape(22.dp))
@@ -98,6 +106,8 @@ fun DragonHome() {
                 }
                 Spacer(Modifier.height(10.dp))
                 Text("Use the Fire TV remote to move between apps and press Select to open.", color = Color.Gray, fontSize = 12.sp)
+                Spacer(Modifier.height(6.dp))
+                Text("MovieBox Pro: opens the installed app, or its official APK page if it is not installed. Download and install it there; it will then appear under Your Apps.", color = Color.LightGray, fontSize = 11.sp)
             }
         }
     }
