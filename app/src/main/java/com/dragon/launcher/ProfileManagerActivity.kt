@@ -2,6 +2,7 @@ package com.dragon.launcher
 
 import android.app.AlertDialog
 import android.os.Bundle
+import android.content.Intent
 import android.view.Gravity
 import android.widget.Button
 import android.widget.EditText
@@ -13,7 +14,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
 
-data class DragonProfile(val id: String, val name: String)
+data class DragonProfile(val id: String, val name: String, val isKidsProfile: Boolean = false)
 
 object DragonProfiles {
     private const val PREFS = "dragon_profiles"
@@ -29,7 +30,7 @@ object DragonProfiles {
                 val obj = array.getJSONObject(i)
                 val id = obj.optString("id")
                 val name = obj.optString("name")
-                if (id.isNotBlank() && name.isNotBlank()) result.add(DragonProfile(id, name))
+                if (id.isNotBlank() && name.isNotBlank()) result.add(DragonProfile(id, name, obj.optBoolean("kids", false)))
             }
         } catch (_: Exception) { }
         if (result.isEmpty()) {
@@ -51,11 +52,11 @@ object DragonProfiles {
 
     fun save(context: android.content.Context, profiles: List<DragonProfile>) {
         val array = JSONArray()
-        profiles.forEach { array.put(JSONObject().put("id", it.id).put("name", it.name)) }
+        profiles.forEach { array.put(JSONObject().put("id", it.id).put("name", it.name).put("kids", it.isKidsProfile)) }
         context.getSharedPreferences(PREFS, 0).edit().putString(KEY_LIST, array.toString()).apply()
     }
 
-    fun newProfile(name: String) = DragonProfile(UUID.randomUUID().toString(), name)
+    fun newProfile(name: String, kids: Boolean = false) = DragonProfile(UUID.randomUUID().toString(), name, kids)
 }
 
 class ProfileManagerActivity : ComponentActivity() {
@@ -78,7 +79,7 @@ class ProfileManagerActivity : ComponentActivity() {
         })
         root.addView(Button(this).apply {
             text = "＋ ADD PROFILE"; isFocusable = true
-            setOnClickListener { showNameDialog(null) }
+            setOnClickListener { showNameDialog(null, false) }
         })
         list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, 16, 0, 0) }
         root.addView(list, LinearLayout.LayoutParams(-1, 0, 1f))
@@ -99,7 +100,7 @@ class ProfileManagerActivity : ComponentActivity() {
                 setBackgroundColor(if (item.id == active.id) 0xFF173B59.toInt() else 0xFF182338.toInt())
             }
             card.addView(TextView(this).apply {
-                text = item.name + if (item.id == active.id) "  ✓ ACTIVE" else ""
+                text = item.name + (if (item.isKidsProfile) "  • KIDS" else "") + (if (item.id == active.id) "  ✓ ACTIVE" else "")
                 textSize = 18f; setTextColor(0xFFFFFFFF.toInt()); setPadding(8, 8, 8, 8)
             }, LinearLayout.LayoutParams(0, -2, 1f))
             card.addView(Button(this).apply {
@@ -113,7 +114,7 @@ class ProfileManagerActivity : ComponentActivity() {
             })
             card.addView(Button(this).apply {
                 text = "EDIT"
-                setOnClickListener { showNameDialog(item) }
+                setOnClickListener { showNameDialog(item, item.isKidsProfile) }
             })
             card.addView(Button(this).apply {
                 text = "DELETE"
@@ -124,7 +125,7 @@ class ProfileManagerActivity : ComponentActivity() {
         }
     }
 
-    private fun showNameDialog(item: DragonProfile?) {
+    private fun showNameDialog(item: DragonProfile?, kids: Boolean) {
         val input = EditText(this).apply {
             hint = "Profile name"; setSingleLine(true)
             if (item != null) setText(item.name)
@@ -138,18 +139,46 @@ class ProfileManagerActivity : ComponentActivity() {
                 } else {
                     val profiles = DragonProfiles.all(this)
                     if (item == null) {
-                        val created = DragonProfiles.newProfile(name)
+                        val created = DragonProfiles.newProfile(name, kids)
                         profiles.add(created)
                         DragonProfiles.save(this, profiles)
                         DragonProfiles.setActive(this, created.id)
                     } else {
                         val index = profiles.indexOfFirst { it.id == item.id }
-                        if (index >= 0) profiles[index] = item.copy(name = name)
+                        if (index >= 0) profiles[index] = item.copy(name = name, isKidsProfile = kids)
                         DragonProfiles.save(this, profiles)
                     }
                     render()
                 }
             }.show()
+    }
+
+    private fun createKidsProfile() {
+        val profiles = DragonProfiles.all(this)
+        if (profiles.any { it.isKidsProfile }) { Toast.makeText(this, "A Kids profile already exists.", Toast.LENGTH_LONG).show(); return }
+        val kids = DragonProfiles.newProfile("Kids", true)
+        profiles.add(kids)
+        DragonProfiles.save(this, profiles)
+        DragonProfiles.setActive(this, kids.id)
+        getSharedPreferences("dragon_kids", MODE_PRIVATE).edit().putBoolean("enabled", true).apply()
+        startActivity(Intent(this, KidsModeActivity::class.java))
+        render()
+    }
+
+    private fun activateProfile(profile: DragonProfile) {
+        DragonProfiles.setActive(this, profile.id)
+        getSharedPreferences("dragon_kids", MODE_PRIVATE).edit().putBoolean("enabled", profile.isKidsProfile).apply()
+        Toast.makeText(this, "Switched to " + profile.name, Toast.LENGTH_SHORT).show()
+        if (profile.isKidsProfile) startActivity(Intent(this, KidsModeActivity::class.java))
+        render()
+    }
+
+    private fun verifyParentPin(onSuccess: () -> Unit) {
+        val input = EditText(this).apply { hint = "Parent PIN"; inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD; setSingleLine(true) }
+        val pin = getSharedPreferences("dragon_kids", MODE_PRIVATE).getString("pin", null)
+        if (pin.isNullOrBlank()) { Toast.makeText(this, "Set a parent PIN in Kids Mode first.", Toast.LENGTH_LONG).show(); startActivity(Intent(this, KidsModeActivity::class.java)); return }
+        AlertDialog.Builder(this).setTitle("Parent verification").setView(input).setNegativeButton("CANCEL", null)
+            .setPositiveButton("CONTINUE") { _, _ -> if (input.text.toString() == pin) onSuccess() else Toast.makeText(this, "Incorrect parent PIN.", Toast.LENGTH_SHORT).show() }.show()
     }
 
     private fun confirmDelete(item: DragonProfile) {
