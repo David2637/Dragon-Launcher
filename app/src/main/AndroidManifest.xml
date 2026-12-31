@@ -36,6 +36,10 @@
         </service>
 
         <activity android:name=".SetupActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity android:name=".DragonExtrasActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity android:name=".DragonWatchlistActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity android:name=".DragonRecentAppsActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity android:name=".DragonStartupActivity" android:exported="false" android:screenOrientation="landscape" />
         <activity android:name=".ProfileManagerActivity" android:exported="false" android:screenOrientation="landscape" />
         <activity android:name=".DragonFeatureCenterActivity" android:exported="false" android:screenOrientation="landscape" />
         <activity android:name=".DragonControlCentreActivity" android:exported="false" android:screenOrientation="landscape" />
