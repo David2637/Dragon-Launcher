@@ -38,7 +38,7 @@ class BrowserActivity : ComponentActivity() {
         val bar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         address = EditText(this).apply {
             hint = "Enter website or search"
-            singleLine = true
+            setSingleLine(true)
             setTextColor(0xFFFFFFFF.toInt())
             setHintTextColor(0xFFBBBBBB.toInt())
             setSelectAllOnFocus(true)
@@ -211,7 +211,7 @@ class AppStoreActivity : ComponentActivity() {
         })
         val search = EditText(this).apply {
             hint = "Search apps"
-            singleLine = true
+            setSingleLine(true)
             textSize = 18f
             setTextColor(0xFFFFFFFF.toInt())
             setHintTextColor(0xFFBBBBBB.toInt())
