@@ -235,6 +235,7 @@ object DragonAppSecurity {
         val pin = prefs.getString("pin", null)
         val launch = {
             context.packageManager.getLaunchIntentForPackage(packageName)?.let { intent ->
+                DragonActivityLog.record(context, packageName)
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 context.startActivity(intent)
             }
