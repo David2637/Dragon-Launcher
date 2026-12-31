@@ -35,7 +35,11 @@ class DragonFamilyCalendarActivity : ComponentActivity() {
         load()
     }
 
-    private fun calendarButton(parent: LinearLayout, label: String, action: () -> Unit) {\n        parent.addView(Button(this).apply { text = label; isFocusable = true; setOnClickListener { action() } }, LinearLayout.LayoutParams(-1, -2))\n    }\n\n    private fun addEvent() {
+    private fun calendarButton(parent: LinearLayout, label: String, action: () -> Unit) {
+        parent.addView(Button(this).apply { text = label; isFocusable = true; setOnClickListener { action() } }, LinearLayout.LayoutParams(-1, -2))
+    }
+
+    private fun addEvent() {
         val panel = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(8, 4, 8, 4) }
         val title = EditText(this).apply { hint = "Event name"; setSingleLine(true) }
         val date = EditText(this).apply { hint = "Date and time (YYYY-MM-DD HH:mm)"; setSingleLine(true) }
