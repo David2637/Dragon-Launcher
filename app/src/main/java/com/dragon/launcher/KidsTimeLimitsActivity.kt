@@ -159,6 +159,4 @@ class KidsTimeLimitsActivity : Activity() {
         setContentView(root)
     }
 
-    override fun onResume() { super.onResume(); if (::isCreated.isInitialized) render() }
-    private val isCreated = lazy { true }
 }
