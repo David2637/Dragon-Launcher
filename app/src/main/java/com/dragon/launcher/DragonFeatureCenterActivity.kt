@@ -196,8 +196,9 @@ class DragonScreensaverActivity : ComponentActivity() {
     private val tick = object : Runnable {
         override fun run() {
             if (::clock.isInitialized) {
+                val showDate = getSharedPreferences("dragon_features", MODE_PRIVATE).getBoolean("screensaver_show_date", true)
                 clock.text = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date()) +
-                    "\n" + DateFormat.getDateInstance(DateFormat.FULL).format(Date())
+                    if (showDate) "\n" + DateFormat.getDateInstance(DateFormat.FULL).format(Date()) else ""
                 handler.postDelayed(this, 1000L)
             }
         }
