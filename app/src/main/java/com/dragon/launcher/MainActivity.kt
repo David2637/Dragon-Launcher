@@ -180,7 +180,7 @@ fun DragonHome() {
                     Spacer(Modifier.height(8.dp))
                     Text("Choose an action, then press the remote button you want to assign to it.", color = Color.LightGray, fontSize = 15.sp)
                     Spacer(Modifier.height(14.dp))
-                    Text("DEFAULT LAUNCHER", color = Accent, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Text("DEFAULT LAUNCHER", color = homeAccent, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                     Text("Enable “Dragon Launcher Home Override” in Accessibility settings. This uses the same accessibility-based approach used by third-party Fire TV launchers: when Amazon Home appears, Dragon Launcher opens over it. Fire OS versions differ, and some may block or reset the service.", color = Color.LightGray, fontSize = 13.sp)
                     Spacer(Modifier.height(8.dp))
                     Button(onClick = { openDefaultLauncherSettings() }) { Text("OPEN ACCESSIBILITY SETTINGS") }
@@ -205,7 +205,7 @@ fun DragonHome() {
                     }
                     if (captureAction != null) {
                         Spacer(Modifier.height(12.dp))
-                        Text("Waiting for a remote button for ${captureAction}. Press Back to cancel.", color = Accent, fontSize = 14.sp)
+                        Text("Waiting for a remote button for ${captureAction}. Press Back to cancel.", color = homeAccent, fontSize = 14.sp)
                     }
                     Spacer(Modifier.height(12.dp))
                     Text("Mappings work only while Dragon Launcher is open or in the foreground. Fire OS does not allow ordinary apps to remap every dedicated shortcut or system button globally.", color = Color.Gray, fontSize = 12.sp)
@@ -215,7 +215,7 @@ fun DragonHome() {
                         .background(Brush.linearGradient(listOf(Color(0xFF173B59), Color(0xFF182338), Color(0xFF3A2146))))
                         .padding(30.dp), contentAlignment = Alignment.BottomStart) {
                         Column {
-                            Text("YOUR ENTERTAINMENT, YOUR WAY", color = Accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Text("YOUR ENTERTAINMENT, YOUR WAY", color = homeAccent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             Spacer(Modifier.height(8.dp))
                             Text("Welcome to Dragon", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Bold)
                             Text("Your apps and entertainment in one place.", color = Color.LightGray, fontSize = 16.sp)
