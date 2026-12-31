@@ -35,6 +35,7 @@
                 android:resource="@xml/home_override_service" />
         </service>
 
+        <activity android:name=".ContinueWatchingActivity" android:exported="false" android:screenOrientation="landscape" />
         <activity android:name=".BrowserActivity" android:exported="false" android:screenOrientation="landscape" />
         <activity android:name=".FileManagerActivity" android:exported="false" android:screenOrientation="landscape" />
         <activity android:name=".AppStoreActivity" android:exported="false" android:screenOrientation="landscape" />
