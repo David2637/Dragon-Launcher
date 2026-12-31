@@ -153,7 +153,7 @@ class SetupActivity : ComponentActivity() {
         root.addView(input, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 18 })
         button("CONTINUE") {
             profileName = input.text.toString().trim().ifBlank { "Main Profile" }
-            step = 2; render()
+            step = 3; render()
         }
         button("BACK") { step = 1; render() }
     }
